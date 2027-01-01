@@ -197,6 +197,7 @@ Chaque scénario suit le même modèle : acteur, préconditions, scénario nomin
 - **3a.** Plus de 5 passagers : refus.
 - **4a.** NIS invalide : le système indique lequel et revient à l’étape 3.
 - **4b.** Passager déjà sur un vol qui se chevauche : le système indique qui et sur quel vol, puis revient à l’étape 3.
+- **4c.** Même NIS saisi deux fois : refus.
 - **5a.** Pas assez de places : le système propose une autre classe ou un autre vol.
 - **8a.** Refus du prix ou échec du paiement : rien n’est enregistré.
 
@@ -287,6 +288,7 @@ Chaque scénario suit le même modèle : acteur, préconditions, scénario nomin
 
 - **1a.** Vol déjà parti : ajout de valise refusé.
 - **P1a.** Vol pas encore arrivé : déclaration de perte refusée.
+- **3a.** Refus ou échec du paiement : rien n'est enregistré.
 
 ## 7. Scénarios des use cases — Gestionnaire et Administrateur
 
@@ -320,7 +322,8 @@ Pour tous les use cases du gestionnaire, une précondition commune s’applique 
 **Alternatives :**
 
 - **1a.** Un aéroport de la ligne n’est pas rattaché à la compagnie : refus.
-- **1b.** Départ et arrivée identiques, ou même escale deux fois : refus.
+- **1b.** Un même aéroport apparaît deux fois dans la ligne (départ, escales ou arrivée) : refus.
+- **2a.** Coût ou supplément négatif : refus.
 
 ### EF-GC-003 — Planifier les vols et leurs prix
 
@@ -336,6 +339,7 @@ Pour tous les use cases du gestionnaire, une précondition commune s’applique 
 **Alternatives :**
 
 - **3a.** L’avion est déjà affecté à un autre vol sur ce créneau (temps de rotation de 30 minutes compris) : refus pour ce vol.
+- **3b.** Prix négatif : refus.
 
 ### EF-GC-004 — Remplacer un avion
 
@@ -497,6 +501,36 @@ Ces règles disent comment les données sont faites et reliées entre elles.
 | CF-RS-023 | Une valise a un identifiant unique et appartient à un seul passager. | EF-CL-005 | DB : clé primaire et clé étrangère |
 | CF-RS-024 | Une compagnie possède un pourcentage de taxe de modification et un prix par valise. | EF-GC-006 | Domain · DB : `NOT NULL` |
 | CF-RS-025 | Un vol a un seul statut à la fois : À l’heure, Retardé, En avance, Parti ou Arrivé. | EF-VI-002, EF-GC-005 | Domain : énumération · DB : `CHECK` |
+
+### 9.3 Règles de validation (CF-RV)
+
+Ces règles disent si une action est permise au moment où on la demande.
+
+| Code | Règle | EF | Emplacement prévu |
+| --- | --- | --- | --- |
+| CF-RV-001 | Un aéroport utilisé par une ligne ne peut pas être supprimé. | EF-AD-001 | Application · DB : clé étrangère |
+| CF-RV-002 | Un aéroport ne peut pas être retiré d’une compagnie s’il est utilisé par une de ses lignes. | EF-AD-002 | Application |
+| CF-RV-003 | Un avion affecté à un vol futur ne peut pas être retiré de la flotte. | EF-GC-001 | Application |
+| CF-RV-004 | Le nombre de places d’un avion ne peut être négatif dans aucune classe. | EF-GC-001 | Domain · DB : `CHECK` |
+| CF-RV-005 | Une ligne utilise uniquement des aéroports rattachés à sa compagnie. | EF-GC-002 | Application |
+| CF-RV-006 | Un même aéroport ne peut apparaître qu’une seule fois dans une ligne (départ, escales et arrivée). | EF-GC-002 | Domain |
+| CF-RV-007 | Un avion ne peut pas être affecté à deux vols qui se chevauchent, 30 minutes de rotation comprises. | EF-GC-003, EF-GC-004 | Application |
+| CF-RV-008 | Un avion de remplacement doit être de la même compagnie, avoir au moins autant de places dans chaque classe que l’avion prévu et être libre sur le créneau, 30 minutes de rotation comprises. | EF-GC-004 | Domain · Application |
+| CF-RV-009 | Le NIS de chaque passager doit être un numéro de registre national belge valide : 11 chiffres, dont les 2 derniers sont le numéro de contrôle correct. | EF-CL-001, EF-CL-003 | Domain |
+| CF-RV-010 | Un passager, titulaire ou accompagnant, ne peut pas être sur deux vols qui se chevauchent dans le temps. La vérification se fait par son NIS. | EF-CL-001, EF-CL-003 | Application |
+| CF-RV-011 | Une réservation est acceptée uniquement s’il reste au moins autant de places que de passagers dans la classe choisie. | EF-CL-001, EF-CL-003 | Domain |
+| CF-RV-012 | On peut réserver un vol uniquement s’il n’est pas encore parti. | EF-CL-001 | Domain |
+| CF-RV-013 | Une réservation, une modification ou un ajout de valise est enregistré uniquement si le client accepte le prix et si le paiement simulé réussit. Sinon, rien ne change. | EF-CL-001, EF-CL-003, EF-CL-005 | Application |
+| CF-RV-014 | Une réservation peut être modifiée uniquement si le départ est dans plus de 5 jours. | EF-CL-003 | Domain |
+| CF-RV-015 | En cas de changement de vol, le nouveau vol doit être de la même compagnie et avoir le même aéroport de départ et d’arrivée. | EF-CL-003 | Domain |
+| CF-RV-016 | Une réservation peut être annulée uniquement si le départ est dans plus d’1 jour. | EF-CL-004 | Domain |
+| CF-RV-017 | Une annulation porte toujours sur la réservation entière. | EF-CL-004 | Domain |
+| CF-RV-018 | Une valise peut être ajoutée uniquement si le vol n’est pas encore parti. | EF-CL-005 | Domain |
+| CF-RV-019 | Une valise peut être déclarée perdue uniquement après l’arrivée du vol. | EF-CL-005 | Domain |
+| CF-RV-020 | Un prix, un coût ou un pourcentage (supplément, taxe) ne peut pas être négatif. | EF-GC-002, EF-GC-003, EF-GC-006 | Domain · DB : `CHECK` |
+| CF-RV-021 | La date aller d’une recherche ne peut pas être passée, et la date retour ne peut pas être avant la date aller. | EF-VI-001 | Application |
+| CF-RV-022 | L’avion d’un vol peut être remplacé uniquement si le vol n’est pas encore parti. | EF-GC-004 | Domain |
+| CF-RV-023 | Un même NIS ne peut apparaître qu’une seule fois dans une réservation. | EF-CL-001, EF-CL-003 | Domain · DB : `UNIQUE` |
 
 ## 10. Description des entités
 
