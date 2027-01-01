@@ -447,6 +447,23 @@ Sans marge entre les vols, le retard d’1h se propage en entier. Si le vol B é
 ## 9. Contraintes fonctionnelles
 
 À compléter : règles d’accès (CF-AA), de structure (CF-RS), de validation (CF-RV) et de calcul (CF-RC), chacune avec son emplacement dans le code et dans la base de données.
+### 9.1 Règles d’accès et d’autorisation (CF-AA)
+
+Ces règles disent qui a le droit de faire ou de voir quoi. Les emplacements sont prévus et seront confirmés pendant les sprints.
+
+| Code | Règle | EF | Emplacement prévu |
+| --- | --- | --- | --- |
+| CF-AA-001 | Seul un administrateur peut ajouter, modifier ou supprimer un aéroport. | EF-AD-001 | API : rôle Admin |
+| CF-AA-002 | Un visiteur peut rechercher des vols sans être connecté. | EF-VI-001 | API : accès public |
+| CF-AA-003 | Un visiteur peut consulter le tableau des arrivées et départs sans être connecté. | EF-VI-002 | API : accès public |
+| CF-AA-004 | Seul un utilisateur connecté avec le rôle Client peut réserver un vol. | EF-CL-001 | API : rôle Client |
+| CF-AA-005 | Un client peut consulter, modifier et annuler uniquement ses propres réservations, et gérer uniquement leurs valises. | EF-CL-002 à 005 | Application : use cases |
+| CF-AA-006 | Un gestionnaire peut gérer uniquement les avions, les lignes et les vols de sa propre compagnie. | EF-GC-001 à 007 | Application : use cases |
+| CF-AA-007 | Toute personne qui crée un compte reçoit automatiquement le rôle Client. | EF-VI-003 | Auth0 |
+| CF-AA-008 | Seul un administrateur peut désigner le gestionnaire d’une compagnie. | EF-AD-002 | API : rôle Admin |
+| CF-AA-009 | Seul un administrateur peut créer ou modifier une compagnie et la rattacher à un ou plusieurs aéroports. | EF-AD-002 | API : rôle Admin |
+| CF-AA-010 | Le système répond « réservation introuvable » si le GUID n’existe pas ou si la réservation appartient à un autre client. | EF-CL-002 | Application : erreur 404 |
+| CF-AA-011 | L’API accède à la base de données uniquement via l’utilisateur SQL `UserApiVols`, qui n’a que les droits nécessaires. | Toutes | Script SQL et configuration de l’API |
 
 ## 10. Description des entités
 
