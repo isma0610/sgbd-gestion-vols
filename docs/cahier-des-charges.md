@@ -437,12 +437,13 @@ Sans marge entre les vols, le retard d’1h se propage en entier. Si le vol B é
 
 **Alternatives :**
 
+- **1a.** Code de compagnie déjà utilisé : refus.
 - **2a.** Aucun aéroport sélectionné : refus, une compagnie est rattachée à au moins un aéroport.
 - **2b.** Retrait d’un aéroport utilisé par une ligne de la compagnie : refus.
 
 ## 8. Diagrammes d’état et d’activité
 
-À compléter : diagrammes d’état du Vol (Planifié → Retardé / En avance → Parti → Arrivé) et de la Réservation (Payée → Modifiée → Annulée), diagramme d’activité de la déclaration de retard avec la cascade.
+À compléter : diagrammes d’état du Vol (À l’heure → Retardé / En avance → Parti → Arrivé) et de la Réservation (Payée → Modifiée → Annulée), diagramme d’activité de la déclaration de retard avec la cascade.
 
 ## 9. Contraintes fonctionnelles
 
@@ -464,6 +465,38 @@ Ces règles disent qui a le droit de faire ou de voir quoi. Les emplacements son
 | CF-AA-009 | Seul un administrateur peut créer ou modifier une compagnie et la rattacher à un ou plusieurs aéroports. | EF-AD-002 | API : rôle Admin |
 | CF-AA-010 | Le système répond « réservation introuvable » si le GUID n’existe pas ou si la réservation appartient à un autre client. | EF-CL-002 | Application : erreur 404 |
 | CF-AA-011 | L’API accède à la base de données uniquement via l’utilisateur SQL `UserApiVols`, qui n’a que les droits nécessaires. | Toutes | Script SQL et configuration de l’API |
+
+### 9.2 Règles de structure (CF-RS)
+
+Ces règles disent comment les données sont faites et reliées entre elles.
+
+| Code | Règle | EF | Emplacement prévu |
+| --- | --- | --- | --- |
+| CF-RS-001 | Le code d’un aéroport est unique. | EF-AD-001 | DB : `UNIQUE` |
+| CF-RS-002 | Un aéroport a obligatoirement un code, un nom, une ville et un pays. | EF-AD-001 | Domain · DB : `NOT NULL` |
+| CF-RS-003 | Une compagnie est rattachée à au moins un aéroport. | EF-AD-002 | Domain |
+| CF-RS-004 | Un gestionnaire s’occupe d’une seule compagnie. | EF-AD-002 | DB : `UNIQUE` |
+| CF-RS-005 | Le code d’une compagnie est unique. | EF-AD-002 | DB : `UNIQUE` |
+| CF-RS-006 | Une compagnie a obligatoirement un code et un nom. | EF-AD-002 | Domain · DB : `NOT NULL` |
+| CF-RS-007 | L’immatriculation d’un avion est unique. | EF-GC-001 | DB : `UNIQUE` |
+| CF-RS-008 | Un avion a obligatoirement une immatriculation, un modèle et un nombre de places en affaires, en première et en économie. | EF-GC-001 | Domain · DB : `NOT NULL` |
+| CF-RS-009 | Un avion appartient à une seule compagnie. | EF-GC-001 | DB : clé étrangère obligatoire |
+| CF-RS-010 | Une ligne a obligatoirement un aéroport de départ, un aéroport d’arrivée, un coût et un pourcentage de supplément en cas de remplacement d’avion. | EF-GC-002 | Domain · DB : `NOT NULL` |
+| CF-RS-011 | Une ligne a zéro, une ou plusieurs escales, enregistrées dans l’ordre de passage. | EF-GC-002 | Domain · DB : numéro d’ordre |
+| CF-RS-012 | Une ligne est composée d’au moins un tronçon. | EF-GC-002 | Domain |
+| CF-RS-013 | Une ligne appartient à une seule compagnie. | EF-GC-002 | DB : clé étrangère obligatoire |
+| CF-RS-014 | Un vol concerne une seule ligne, et une ligne peut avoir zéro ou plusieurs vols. | EF-GC-003 | DB : clé étrangère obligatoire |
+| CF-RS-015 | Un vol est assuré par un seul avion, le même pour tous ses tronçons. | EF-GC-003 | DB : clé étrangère obligatoire |
+| CF-RS-016 | Un vol possède un prix pour chaque classe (économie, affaires, première). | EF-GC-003 | Domain · DB : `NOT NULL` |
+| CF-RS-017 | Chaque tronçon d’un vol a une heure prévue de départ et une heure prévue d’arrivée. | EF-GC-003 | Domain · DB : `NOT NULL` |
+| CF-RS-018 | Une réservation est identifiée par un GUID unique. | EF-CL-001 | DB : clé primaire ou `UNIQUE` |
+| CF-RS-019 | Une réservation concerne un seul vol et une seule classe. | EF-CL-001 | DB : clé étrangère obligatoire |
+| CF-RS-020 | Une réservation appartient à un seul client. | EF-CL-001 | DB : clé étrangère obligatoire |
+| CF-RS-021 | Une réservation contient de 1 à 5 passagers. | EF-CL-001, EF-CL-003 | Domain |
+| CF-RS-022 | Un passager a obligatoirement un nom et un NIS. | EF-CL-001 | Domain · DB : `NOT NULL` |
+| CF-RS-023 | Une valise a un identifiant unique et appartient à un seul passager. | EF-CL-005 | DB : clé primaire et clé étrangère |
+| CF-RS-024 | Une compagnie possède un pourcentage de taxe de modification et un prix par valise. | EF-GC-006 | Domain · DB : `NOT NULL` |
+| CF-RS-025 | Un vol a un seul statut à la fois : À l’heure, Retardé, En avance, Parti ou Arrivé. | EF-VI-002, EF-GC-005 | Domain : énumération · DB : `CHECK` |
 
 ## 10. Description des entités
 
@@ -499,5 +532,6 @@ L’énoncé laisse plusieurs points ouverts. Voici les choix retenus et leur ju
 | Remboursement retard | 2 % par heure de retard | Calculé à l’arrivée réelle, sur le retard à la destination finale, en heures complètes (2h45 = 2h = 4 %). |
 | « Prévenir » | Prévenir des retards et avances | Statut affiché sur les tableaux et dans les réservations ; pas d’envoi d’e-mails. |
 | Remplacement d’avion | Mêmes caractéristiques ou plus ; supplément en % | Comparaison classe par classe. Pourcentage défini sur la ligne, payé par la compagnie (coût, pas prix). La position physique de l’avion n’est pas vérifiée (simplification volontaire). |
+| Avion et escales | « Un avion pourra être mis à un vol » | Un seul avion assure tout le vol, escales comprises. Pas de changement d’avion entre deux tronçons. |
 
 Points à confirmer avec le professeur : le calcul des pénalités d’annulation et l’arrondi des heures de retard.
