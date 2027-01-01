@@ -42,18 +42,17 @@ Chaque ligne cochable correspond à une issue GitHub.
 - [ ] Écrire le script SQL v1
 - [ ] Mettre en place GitHub Actions (tests + couverture) et protéger `main`
 
-### Sprint 2 – B. Comptes, A. Référentiel (P1) · 18 – 31 janvier
+### Sprint 2 – A. Référentiel, C. Flotte (P1) · 18 – 31 janvier
 État : à faire · Besoin du sprint 1
 
-- [ ] Auth0 back et front avec les rôles Client, Gestionnaire, Admin
 - [ ] Gérer les aéroports (EF-AD-001)
-- [ ] Gérer les compagnies, leur rattachement et leur gestionnaire (EF-AD-002)
-- [ ] Créer un compte (EF-VI-003)
+- [ ] Gérer les compagnies et leur rattachement aux aéroports (EF-AD-002)
+- [ ] Gérer la flotte (EF-GC-001)
+- [ ] Interface `IUtilisateurCourant` avec un faux utilisateur
 
-### Sprint 3 – C. Flotte et lignes (P1) · 1 – 14 février (allégé)
+### Sprint 3 – C. Lignes (P1) · 1 – 14 février (allégé)
 État : à faire · Besoin du sprint 2
 
-- [ ] Gérer la flotte (EF-GC-001)
 - [ ] Gérer les lignes, escales, coûts et supplément (EF-GC-002)
 
 ### Sprint 4 – D. Vols (P1) · 15 – 28 février
@@ -87,15 +86,18 @@ Chaque ligne cochable correspond à une issue GitHub.
 
 - [ ] Déclarer un retard ou une avance, cascade et remboursement (EF-GC-005)
 
-### Sprint 9 – G. Exploitation, H. Valises (P2) · 26 avril – 9 mai
-État : à faire · Besoin des sprints 4 et 6
+### Sprint 9 – B. Comptes, G. Exploitation (P1, P2) · 26 avril – 9 mai
+État : à faire · Besoin des sprints 2, 4 et 6
 
+- [ ] Auth0 back et front avec les rôles Client, Gestionnaire, Admin (vraie version de `IUtilisateurCourant`)
+- [ ] Désigner le gestionnaire d'une compagnie (EF-AD-002)
+- [ ] Créer un compte (EF-VI-003)
 - [ ] Remplacer un avion et appliquer le supplément (EF-GC-004)
-- [ ] Gérer ses valises : ajout et perte (EF-CL-005)
 
-### Sprint 10 – I. Livrables (P2, P3) · 10 – 23 mai
+### Sprint 10 – H. Valises, I. Livrables (P2, P3) · 10 – 23 mai
 État : à faire · Besoin de tous les sprints
 
+- [ ] Gérer ses valises : ajout et perte (EF-CL-005)
 - [ ] Diagrammes d'état et d'activité
 - [ ] Vérification complète analyse ↔ code
 - [ ] Script SQL final
@@ -130,6 +132,7 @@ Chaque ligne cochable correspond à une issue GitHub.
 | 14/12/2026 | Pas d'acteur « agent d'aéroport » : le gestionnaire de compagnie déclare les retards | Un retard concerne un vol, et le vol appartient à la compagnie ; plus simple pour un projet seul |
 | 15/12/2026 | Un aller-retour = deux réservations séparées | Une réservation = un vol, une classe, un GUID ; règles de modification et d'annulation vol par vol |
 | 01/01/2027 | Structure du dépôt calquée sur le dépôt de démonstration du professeur, plus `docs/` | L'architecture doit suivre l'exemple du professeur |
+| 01/01/2027 | Auth0 repoussé au sprint 9 ; faux utilisateur via `IUtilisateurCourant` en attendant | L'authentification n'est pas encore vue en cours ni présente dans le dépôt du professeur |
 
 Les autres interprétations de l'énoncé sont dans l'annexe du cahier des charges.
 
