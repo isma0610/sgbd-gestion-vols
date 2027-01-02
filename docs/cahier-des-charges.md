@@ -588,7 +588,21 @@ Ces règles donnent les formules utilisées par l’application.
 
 ## 10. Description des entités
 
-À compléter.
+Une ligne est un trajet en général, un vol est un départ précis de cette ligne. De même, un **tronçon** est un morceau de la ligne, sans date, et une **étape** est ce tronçon réalisé par un vol précis, avec ses heures.
+
+| Entité | Description | Attributs | Règles |
+| --- | --- | --- | --- |
+| Aéroport | Un aéroport où les vols partent et arrivent. | id, code, nom, ville, pays | CF-RS-001, CF-RS-002 |
+| Compagnie | Une compagnie aérienne, avec ses réglages de prix. | id, code, nom, pourcentage de taxe de modification, prix par valise | CF-RS-003, CF-RS-005, CF-RS-006, CF-RS-024 |
+| Utilisateur | Une personne qui a un compte Auth0. Le mot de passe reste chez Auth0. | id, identifiant Auth0, e-mail, nom, prénom, rôle (Client, Gestionnaire, Admin) | CF-RS-004, CF-RS-020 |
+| Avion | Un avion de la flotte d’une compagnie. | id, immatriculation, modèle, places économie, places affaires, places première | CF-RS-007 à 009 |
+| Ligne | Un trajet proposé par une compagnie. Son départ est celui du premier tronçon, son arrivée celle du dernier. | id, coût, pourcentage de supplément | CF-RS-010, CF-RS-013 |
+| Tronçon | Un morceau d’une ligne entre deux aéroports, sans escale. | id, ordre de passage | CF-RS-011, CF-RS-012 |
+| Vol | Un départ précis d’une ligne, avec un avion et des prix. | id, prix économie, prix affaires, prix première, statut, avion remplacé | CF-RS-014 à 016, CF-RS-025 |
+| Étape | Un tronçon réalisé par un vol, avec ses heures. | id, départ prévu, arrivée prévue, départ estimé, arrivée estimée, départ réel, arrivée réelle | CF-RS-017 |
+| Réservation | L’achat de places par un client sur un vol, dans une classe. | id (GUID), classe, montant payé, montant remboursé, statut (Payée, Modifiée, Annulée) | CF-RS-018 à 021 |
+| Passager | Une personne dans une réservation. | id, NIS, nom, prénom | CF-RS-022 |
+| Valise | Une valise d’un passager. | id, statut (Enregistrée, Perdue) | CF-RS-023 |
 
 ## 11. Schéma E-A et schéma relationnel
 
