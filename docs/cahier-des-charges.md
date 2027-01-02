@@ -79,20 +79,20 @@ Chaque exigence correspond à un use case du diagramme (section 5) et à une cla
 | ENF-003 | Un gestionnaire n’accède qu’aux données de sa propre compagnie |
 | ENF-004 | Les tests du back-end tournent dans le dépôt Git, avec mesure de couverture de code |
 | ENF-005 | Chaque fonctionnalité est développée dans une branche liée à un work item, puis intégrée par merge request |
-| ENF-006 | L’API expose des endpoints documentés (liste en section 9) |
+| ENF-006 | L’API expose des endpoints documentés (liste en section 12) |
 
 ## 4. Contraintes techniques
 
-Ces contraintes sont imposées par l’énoncé. Les choix laissés libres sont tranchés en section 9.
+Ces contraintes sont imposées par l’énoncé. Les choix laissés libres sont tranchés en section 12.
 
 | Domaine | Contrainte | Choix |
 | --- | --- | --- |
 | Back-end | Obligatoire, en .NET | API REST .NET |
 | Architecture | Clean architecture obligatoire | Couches Domain, Application, Infrastructure, API |
 | Couche Application | Pattern use case obligatoire | Une classe par exigence EF |
-| Front-end | Libre : Windows Forms ou web | À décider (section 9) |
-| Base de données | Libre | À décider (section 9) |
-| Accès aux données | ADO.NET, Dapper ou Entity Framework | À décider (section 9) |
+| Front-end | Libre : Windows Forms ou web | À décider (section 12) |
+| Base de données | Libre | À décider (section 12) |
+| Accès aux données | ADO.NET, Dapper ou Entity Framework | À décider (section 12) |
 | Authentification | Auth0, back-end et front-end | Auth0 avec rôles Client, Gestionnaire, Admin |
 | Gestion de sources | Git obligatoire : work items, branches, merge requests | Une branche par work item |
 | Tests | Obligatoires pour le back-end, exécutés dans Git, avec couverture de code | Pipeline CI sur chaque merge request |
@@ -134,7 +134,7 @@ Chaque ellipse correspond à une exigence EF et à une classe UseCase dans la co
 
 ## 6. Scénarios des use cases — Visiteur et Client
 
-Chaque scénario suit le même modèle : acteur, préconditions, scénario nominal, scénarios alternatifs, postconditions. Chaque scénario alternatif correspond à au moins un test unitaire. Les liens vers les règles (codes CF) seront ajoutés à l’étape des contraintes fonctionnelles.
+Chaque scénario suit le même modèle : acteur, préconditions, scénario nominal, scénarios alternatifs, postconditions. Chaque scénario alternatif correspond à au moins un test unitaire.
 
 ### EF-VI-001 — Rechercher des vols
 
@@ -153,6 +153,8 @@ Chaque scénario suit le même modèle : acteur, préconditions, scénario nomin
 
 **Note :** un aller-retour donne deux réservations séparées, une par vol.
 
+**Règles :** CF-AA-002, CF-RV-021, CF-RC-010
+
 ### EF-VI-002 — Consulter le tableau des arrivées et départs
 
 **Acteur :** Visiteur.
@@ -161,6 +163,8 @@ Chaque scénario suit le même modèle : acteur, préconditions, scénario nomin
 
 1. L’utilisateur choisit un aéroport.
 2. Le système affiche deux tableaux : les départs et les arrivées du jour. Chaque ligne indique le vol, la compagnie, la provenance ou la destination, l’heure prévue, l’heure estimée et le statut (À l’heure, Retardé, En avance, Parti, Arrivé).
+
+**Règles :** CF-AA-003, CF-RS-025, CF-RC-011
 
 ### EF-VI-003 — Créer un compte
 
@@ -172,6 +176,8 @@ Chaque scénario suit le même modèle : acteur, préconditions, scénario nomin
 2. Le système crée le compte avec le rôle Client.
 
 **Alternative :** **1a.** Adresse e-mail déjà utilisée : Auth0 refuse l’inscription.
+
+**Règles :** CF-AA-007
 
 ### EF-CL-001 — Réserver un vol
 
@@ -203,6 +209,8 @@ Chaque scénario suit le même modèle : acteur, préconditions, scénario nomin
 
 **Postconditions :** la réservation existe avec son GUID, les places sont occupées, le chiffre d’affaires du vol est à jour.
 
+**Règles :** CF-AA-004, CF-RS-018 à 022, CF-RV-009 à 013, CF-RV-023, CF-RC-001 à 003, CF-RC-010
+
 ### EF-CL-002 — Consulter sa réservation
 
 **Acteur :** Client.
@@ -213,6 +221,8 @@ Chaque scénario suit le même modèle : acteur, préconditions, scénario nomin
 2. Le système affiche le vol, les passagers, la classe, les valises, le montant payé, le statut du vol et, le cas échéant, les remboursements.
 
 **Alternative :** **1a.** GUID inconnu ou réservation d’un autre client : le système répond « réservation introuvable ».
+
+**Règles :** CF-AA-005, CF-AA-010
 
 ### EF-CL-003 — Modifier sa réservation
 
@@ -236,6 +246,8 @@ Chaque scénario suit le même modèle : acteur, préconditions, scénario nomin
 - **5a.** Refus ou échec du paiement : rien ne change.
 
 **Note :** si le nouveau tarif est moins cher, la différence n’est pas remboursée.
+
+**Règles :** CF-AA-005, CF-RS-021, CF-RV-009 à 011, CF-RV-013 à 015, CF-RV-023, CF-RC-001, CF-RC-005, CF-RC-010
 
 ### EF-CL-004 — Annuler sa réservation
 
@@ -266,6 +278,8 @@ Chaque scénario suit le même modèle : acteur, préconditions, scénario nomin
 | 28 à 34 jours | 20 % | 80 % |
 | 35 jours ou plus | 0 % | 100 % |
 
+**Règles :** CF-AA-005, CF-RV-016, CF-RV-017, CF-RC-006
+
 ### EF-CL-005 — Gérer ses valises
 
 **Acteur :** Client.
@@ -290,6 +304,8 @@ Chaque scénario suit le même modèle : acteur, préconditions, scénario nomin
 - **P1a.** Vol pas encore arrivé : déclaration de perte refusée.
 - **3a.** Refus ou échec du paiement : rien n'est enregistré.
 
+**Règles :** CF-AA-005, CF-RS-023, CF-RV-013, CF-RV-018, CF-RV-019, CF-RC-002
+
 ## 7. Scénarios des use cases — Gestionnaire et Administrateur
 
 Pour tous les use cases du gestionnaire, une précondition commune s’applique : le gestionnaire est connecté et l’objet concerné (avion, ligne, vol) appartient à sa compagnie. Sinon, le système refuse l’action.
@@ -309,6 +325,8 @@ Pour tous les use cases du gestionnaire, une précondition commune s’applique 
 - **2a.** Immatriculation déjà utilisée, ou nombre de places négatif : refus.
 - **1a.** Retrait d’un avion affecté à un vol futur : refus, il faut d’abord le remplacer sur ces vols (EF-GC-004).
 
+**Règles :** CF-AA-006, CF-RS-007 à 009, CF-RV-003, CF-RV-004
+
 ### EF-GC-002 — Gérer les lignes et leurs coûts
 
 **Acteur :** Gestionnaire.
@@ -324,6 +342,8 @@ Pour tous les use cases du gestionnaire, une précondition commune s’applique 
 - **1a.** Un aéroport de la ligne n’est pas rattaché à la compagnie : refus.
 - **1b.** Un même aéroport apparaît deux fois dans la ligne (départ, escales ou arrivée) : refus.
 - **2a.** Coût ou supplément négatif : refus.
+
+**Règles :** CF-AA-006, CF-RS-010 à 013, CF-RV-005, CF-RV-006, CF-RV-020
 
 ### EF-GC-003 — Planifier les vols et leurs prix
 
@@ -341,6 +361,8 @@ Pour tous les use cases du gestionnaire, une précondition commune s’applique 
 - **3a.** L’avion est déjà affecté à un autre vol sur ce créneau (temps de rotation de 30 minutes compris) : refus pour ce vol.
 - **3b.** Prix négatif : refus.
 - **3c.** Escale prévue de moins de 30 minutes : refus.
+
+**Règles :** CF-AA-006, CF-RS-014 à 017, CF-RV-007, CF-RV-020, CF-RV-024
 
 ### EF-GC-004 — Remplacer un avion
 
@@ -365,6 +387,8 @@ Pour tous les use cases du gestionnaire, une précondition commune s’applique 
 | X | 24 | 12 | 160 | Oui : toutes les classes sont supérieures ou égales |
 | Y | 30 | 8 | 200 | Non : 8 places en première, il en faut 10 |
 | Z | 20 | 10 | 150 | Oui : identique |
+
+**Règles :** CF-AA-006, CF-RV-007, CF-RV-008, CF-RV-022, CF-RC-004
 
 ### EF-GC-005 — Déclarer un retard ou une avance
 
@@ -395,6 +419,8 @@ Pour tous les use cases du gestionnaire, une précondition commune s’applique 
 
 Sans marge entre les vols, le retard d’1h se propage en entier. Si le vol B était prévu à 13:00, le battement absorberait le retard du vol A.
 
+**Règles :** CF-AA-006, CF-RS-025, CF-RC-007, CF-RC-008, CF-RC-011
+
 ### EF-GC-006 — Paramétrer la taxe de modification et le prix des valises
 
 **Acteur :** Gestionnaire.
@@ -406,6 +432,8 @@ Sans marge entre les vols, le retard d’1h se propage en entier. Si le vol B é
 
 **Alternative :** **1a.** Valeur négative : refus.
 
+**Règles :** CF-AA-006, CF-RS-024, CF-RV-020
+
 ### EF-GC-007 — Consulter le chiffre d’affaires d’un vol
 
 **Acteur :** Gestionnaire.
@@ -414,6 +442,9 @@ Sans marge entre les vols, le retard d’1h se propage en entier. Si le vol B é
 
 1. Le gestionnaire choisit un vol.
 2. Le système affiche le chiffre d’affaires (réservations, taxes de modification et valises payées, moins les remboursements), le coût du vol (avec le supplément éventuel) et le nombre de places occupées par classe.
+3. Le système affiche aussi les valises déclarées perdues sur ce vol (passager et identifiant de la valise).
+
+**Règles :** CF-AA-006, CF-RC-004, CF-RC-009
 
 ### EF-AD-001 — Gérer les aéroports
 
@@ -428,6 +459,8 @@ Sans marge entre les vols, le retard d’1h se propage en entier. Si le vol B é
 
 - **1a.** Code d’aéroport déjà utilisé : refus.
 - **1b.** Suppression d’un aéroport utilisé par une ligne : refus.
+
+**Règles :** CF-AA-001, CF-RS-001, CF-RS-002, CF-RV-001
 
 ### EF-AD-002 — Gérer les compagnies
 
@@ -445,6 +478,8 @@ Sans marge entre les vols, le retard d’1h se propage en entier. Si le vol B é
 - **1a.** Code de compagnie déjà utilisé : refus.
 - **2a.** Aucun aéroport sélectionné : refus, une compagnie est rattachée à au moins un aéroport.
 - **2b.** Retrait d’un aéroport utilisé par une ligne de la compagnie : refus.
+
+**Règles :** CF-AA-008, CF-AA-009, CF-RS-003 à 006, CF-RV-002
 
 ## 8. Diagrammes d’état et d’activité
 
