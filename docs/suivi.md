@@ -23,7 +23,7 @@ L'avancement détaillé des tâches se trouve aussi dans les issues et les miles
 
 **Sprint en cours :** sprint 1 (à partir du 4 janvier 2027).
 
-**Prochaine action :** compléter les règles CF du cahier des charges.
+**Prochaine action :** décrire les entités et faire le schéma E-A.
 
 ---
 
@@ -33,9 +33,9 @@ L'avancement détaillé des tâches se trouve aussi dans les issues et les miles
 Chaque ligne cochable correspond à une issue GitHub.
 
 ### Sprint 1 – I. Analyse et mise en place (P1) · 4 – 17 janvier
-État : à faire
+État : en cours
 
-- [ ] Compléter les règles CF du cahier des charges
+- [x] Compléter les règles CF du cahier des charges
 - [ ] Décrire les entités et faire le schéma E-A
 - [ ] Choisir le front, la base de données et l'accès aux données
 - [ ] Créer la solution .NET en clean architecture, avec les projets de tests
@@ -133,6 +133,10 @@ Chaque ligne cochable correspond à une issue GitHub.
 | 15/12/2026 | Un aller-retour = deux réservations séparées | Une réservation = un vol, une classe, un GUID ; règles de modification et d'annulation vol par vol |
 | 01/01/2027 | Structure du dépôt calquée sur le dépôt de démonstration du professeur, plus `docs/` | L'architecture doit suivre l'exemple du professeur |
 | 01/01/2027 | Auth0 repoussé au sprint 9 ; faux utilisateur via `IUtilisateurCourant` en attendant | L'authentification n'est pas encore vue en cours ni présente dans le dépôt du professeur |
+| 01/01/2027 | Un seul avion assure tout le vol, escales comprises | L’énoncé parle d’un avion par vol ; les places et la cascade des retards restent simples |
+| 01/01/2027 | Le premier statut d’un vol s’appelle « À l’heure » (et non « Planifié ») | Même nom dans le tableau des vols et dans le diagramme d’état |
+| 02/01/2027 | Les 30 minutes minimum au sol valent aussi pour les escales | Une seule formule de propagation pour les tronçons et les vols |
+| 02/01/2027 | Les valises perdues s’affichent dans la consultation d’un vol (EF-GC-007) | Le gestionnaire doit pouvoir les voir, sans créer une nouvelle exigence |
 
 Les autres interprétations de l'énoncé sont dans l'annexe du cahier des charges.
 
