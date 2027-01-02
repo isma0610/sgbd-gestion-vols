@@ -451,7 +451,6 @@ Sans marge entre les vols, le retard d’1h se propage en entier. Si le vol B é
 
 ## 9. Contraintes fonctionnelles
 
-À compléter : règles d’accès (CF-AA), de structure (CF-RS), de validation (CF-RV) et de calcul (CF-RC), chacune avec son emplacement dans le code et dans la base de données.
 ### 9.1 Règles d’accès et d’autorisation (CF-AA)
 
 Ces règles disent qui a le droit de faire ou de voir quoi. Les emplacements sont prévus et seront confirmés pendant les sprints.
@@ -531,6 +530,24 @@ Ces règles disent si une action est permise au moment où on la demande.
 | CF-RV-021 | La date aller d’une recherche ne peut pas être passée, et la date retour ne peut pas être avant la date aller. | EF-VI-001 | Application |
 | CF-RV-022 | L’avion d’un vol peut être remplacé uniquement si le vol n’est pas encore parti. | EF-GC-004 | Domain |
 | CF-RV-023 | Un même NIS ne peut apparaître qu’une seule fois dans une réservation. | EF-CL-001, EF-CL-003 | Domain · DB : `UNIQUE` |
+
+### 9.4 Règles de calcul (CF-RC)
+
+Ces règles donnent les formules utilisées par l’application.
+
+| Code | Règle | EF | Emplacement prévu |
+| --- | --- | --- | --- |
+| CF-RC-001 | Numéro de contrôle du NIS = 97 − (9 premiers chiffres mod 97). Pour une personne née à partir de 2000, on ajoute un 2 devant les 9 chiffres avant le calcul. | EF-CL-001, EF-CL-003 | Domain |
+| CF-RC-002 | Prix des valises = nombre de valises × prix par valise fixé par la compagnie. | EF-CL-001, EF-CL-005 | Domain |
+| CF-RC-003 | Total d’une réservation = (nombre de passagers × prix de la classe choisie) + prix des valises. | EF-CL-001 | Domain |
+| CF-RC-004 | Coût d’un vol = coût de la ligne. Si l’avion a été remplacé, coût du vol = coût de la ligne × (1 + supplément %). | EF-GC-004, EF-GC-007 | Domain |
+| CF-RC-005 | Montant à payer pour une modification = (taxe % × montant déjà payé) + différence de prix si le nouveau tarif est plus cher. S’il est moins cher, la différence n’est pas remboursée. | EF-CL-003 | Domain |
+| CF-RC-006 | Remboursement d’une annulation = montant déjà payé × 20 % × nombre de semaines complètes avant le départ, avec un maximum de 100 %. | EF-CL-004 | Domain |
+| CF-RC-007 | Remboursement d’un retard = montant déjà payé × 2 % × nombre d’heures complètes de retard à l’arrivée finale. | EF-GC-005 | Domain |
+| CF-RC-008 | Départ du vol suivant = le plus tard entre son heure prévue et l’arrivée du vol précédent + 30 minutes de rotation. | EF-GC-005 | Domain |
+| CF-RC-009 | Chiffre d’affaires d’un vol = montants payés (réservations, modifications et valises) − remboursements. | EF-GC-007 | Domain |
+| CF-RC-010 | Places restantes dans une classe = places de l’avion dans cette classe − places occupées par les réservations non annulées. | EF-VI-001, EF-CL-001, EF-CL-003 | Domain |
+| CF-RC-011 | Écart = heure estimée ou réelle − heure prévue. Positif : retard. Négatif : avance. | EF-GC-005, EF-VI-002 | Domain |
 
 ## 10. Description des entités
 
