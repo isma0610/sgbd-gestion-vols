@@ -340,6 +340,7 @@ Pour tous les use cases du gestionnaire, une précondition commune s’applique 
 
 - **3a.** L’avion est déjà affecté à un autre vol sur ce créneau (temps de rotation de 30 minutes compris) : refus pour ce vol.
 - **3b.** Prix négatif : refus.
+- **3c.** Escale prévue de moins de 30 minutes : refus.
 
 ### EF-GC-004 — Remplacer un avion
 
@@ -384,7 +385,7 @@ Pour tous les use cases du gestionnaire, une précondition commune s’applique 
 - **3a.** Retard récupéré ou avance : le système recalcule la cascade. Les vols suivants reviennent à leur horaire prévu, jamais plus tôt.
 - **7a.** Aucun retard à l’arrivée finale : pas de remboursement.
 
-**Règle de propagation :** départ du vol suivant = le plus tard entre son heure prévue et l’arrivée réelle du vol précédent + 30 minutes de rotation.
+**Règle de propagation :** départ du tronçon ou du vol suivant = le plus tard entre son heure prévue et l’arrivée précédente + 30 minutes.
 
 | Vol | Départ prévu | Arrivée prévue | Arrivée réelle | Départ suivant recalculé |
 | --- | --- | --- | --- | --- |
@@ -530,6 +531,7 @@ Ces règles disent si une action est permise au moment où on la demande.
 | CF-RV-021 | La date aller d’une recherche ne peut pas être passée, et la date retour ne peut pas être avant la date aller. | EF-VI-001 | Application |
 | CF-RV-022 | L’avion d’un vol peut être remplacé uniquement si le vol n’est pas encore parti. | EF-GC-004 | Domain |
 | CF-RV-023 | Un même NIS ne peut apparaître qu’une seule fois dans une réservation. | EF-CL-001, EF-CL-003 | Domain · DB : `UNIQUE` |
+| CF-RV-024 | Une escale est prévue pour durer au moins 30 minutes. | EF-GC-003 | Domain |
 
 ### 9.4 Règles de calcul (CF-RC)
 
@@ -544,7 +546,7 @@ Ces règles donnent les formules utilisées par l’application.
 | CF-RC-005 | Montant à payer pour une modification = (taxe % × montant déjà payé) + différence de prix si le nouveau tarif est plus cher. S’il est moins cher, la différence n’est pas remboursée. | EF-CL-003 | Domain |
 | CF-RC-006 | Remboursement d’une annulation = montant déjà payé × 20 % × nombre de semaines complètes avant le départ, avec un maximum de 100 %. | EF-CL-004 | Domain |
 | CF-RC-007 | Remboursement d’un retard = montant déjà payé × 2 % × nombre d’heures complètes de retard à l’arrivée finale. | EF-GC-005 | Domain |
-| CF-RC-008 | Départ du vol suivant = le plus tard entre son heure prévue et l’arrivée du vol précédent + 30 minutes de rotation. | EF-GC-005 | Domain |
+| CF-RC-008 | Départ du tronçon ou du vol suivant = le plus tard entre son heure prévue et l’arrivée précédente + 30 minutes. | EF-GC-005 | Domain |
 | CF-RC-009 | Chiffre d’affaires d’un vol = montants payés (réservations, modifications et valises) − remboursements. | EF-GC-007 | Domain |
 | CF-RC-010 | Places restantes dans une classe = places de l’avion dans cette classe − places occupées par les réservations non annulées. | EF-VI-001, EF-CL-001, EF-CL-003 | Domain |
 | CF-RC-011 | Écart = heure estimée ou réelle − heure prévue. Positif : retard. Négatif : avance. | EF-GC-005, EF-VI-002 | Domain |
@@ -579,7 +581,7 @@ L’énoncé laisse plusieurs points ouverts. Voici les choix retenus et leur ju
 | Annulation | Interdite 1 jour avant ; « perd 100 % et 20 % chaque semaine avant » | Moins de 7 jours : perte de 100 %, puis 20 % de moins par semaine supplémentaire (0 % à partir de 35 jours). Toujours la réservation entière. |
 | Chiffre d’affaires | Somme des réservations | Une réservation annulée ne laisse dans le CA que la pénalité retenue. |
 | Escales | « Attention aux escales » | Un vol est composé de tronçons ; un retard se déclare sur un tronçon. |
-| Cascade | Rotations à 30 minutes, retards en cascade | Départ suivant = le plus tard entre l’heure prévue et l’arrivée réelle + 30 minutes. Jamais plus tôt que l’heure prévue. |
+| Cascade | Rotations à 30 minutes, retards en cascade | Départ suivant (tronçon ou vol) = le plus tard entre l’heure prévue et l’arrivée précédente + 30 minutes. Jamais plus tôt que l’heure prévue. Les 30 minutes valent aussi pour les escales. |
 | Remboursement retard | 2 % par heure de retard | Calculé à l’arrivée réelle, sur le retard à la destination finale, en heures complètes (2h45 = 2h = 4 %). |
 | « Prévenir » | Prévenir des retards et avances | Statut affiché sur les tableaux et dans les réservations ; pas d’envoi d’e-mails. |
 | Remplacement d’avion | Mêmes caractéristiques ou plus ; supplément en % | Comparaison classe par classe. Pourcentage défini sur la ligne, payé par la compagnie (coût, pas prix). La position physique de l’avion n’est pas vérifiée (simplification volontaire). |
