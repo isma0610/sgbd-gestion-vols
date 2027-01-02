@@ -79,20 +79,20 @@ Chaque exigence correspond à un use case du diagramme (section 5) et à une cla
 | ENF-003 | Un gestionnaire n’accède qu’aux données de sa propre compagnie |
 | ENF-004 | Les tests du back-end tournent dans le dépôt Git, avec mesure de couverture de code |
 | ENF-005 | Chaque fonctionnalité est développée dans une branche liée à un work item, puis intégrée par merge request |
-| ENF-006 | L’API expose des endpoints documentés (liste en section 9) |
+| ENF-006 | L’API expose des endpoints documentés (liste en section 12) |
 
 ## 4. Contraintes techniques
 
-Ces contraintes sont imposées par l’énoncé. Les choix laissés libres sont tranchés en section 9.
+Ces contraintes sont imposées par l’énoncé. Les choix laissés libres sont tranchés en section 12.
 
 | Domaine | Contrainte | Choix |
 | --- | --- | --- |
 | Back-end | Obligatoire, en .NET | API REST .NET |
 | Architecture | Clean architecture obligatoire | Couches Domain, Application, Infrastructure, API |
 | Couche Application | Pattern use case obligatoire | Une classe par exigence EF |
-| Front-end | Libre : Windows Forms ou web | À décider (section 9) |
-| Base de données | Libre | À décider (section 9) |
-| Accès aux données | ADO.NET, Dapper ou Entity Framework | À décider (section 9) |
+| Front-end | Libre : Windows Forms ou web | À décider (section 12) |
+| Base de données | Libre | À décider (section 12) |
+| Accès aux données | ADO.NET, Dapper ou Entity Framework | À décider (section 12) |
 | Authentification | Auth0, back-end et front-end | Auth0 avec rôles Client, Gestionnaire, Admin |
 | Gestion de sources | Git obligatoire : work items, branches, merge requests | Une branche par work item |
 | Tests | Obligatoires pour le back-end, exécutés dans Git, avec couverture de code | Pipeline CI sur chaque merge request |
@@ -134,7 +134,7 @@ Chaque ellipse correspond à une exigence EF et à une classe UseCase dans la co
 
 ## 6. Scénarios des use cases — Visiteur et Client
 
-Chaque scénario suit le même modèle : acteur, préconditions, scénario nominal, scénarios alternatifs, postconditions. Chaque scénario alternatif correspond à au moins un test unitaire. Les liens vers les règles (codes CF) seront ajoutés à l’étape des contraintes fonctionnelles.
+Chaque scénario suit le même modèle : acteur, préconditions, scénario nominal, scénarios alternatifs, postconditions. Chaque scénario alternatif correspond à au moins un test unitaire.
 
 ### EF-VI-001 — Rechercher des vols
 
@@ -153,6 +153,8 @@ Chaque scénario suit le même modèle : acteur, préconditions, scénario nomin
 
 **Note :** un aller-retour donne deux réservations séparées, une par vol.
 
+**Règles :** CF-AA-002, CF-RV-021, CF-RC-010
+
 ### EF-VI-002 — Consulter le tableau des arrivées et départs
 
 **Acteur :** Visiteur.
@@ -161,6 +163,8 @@ Chaque scénario suit le même modèle : acteur, préconditions, scénario nomin
 
 1. L’utilisateur choisit un aéroport.
 2. Le système affiche deux tableaux : les départs et les arrivées du jour. Chaque ligne indique le vol, la compagnie, la provenance ou la destination, l’heure prévue, l’heure estimée et le statut (À l’heure, Retardé, En avance, Parti, Arrivé).
+
+**Règles :** CF-AA-003, CF-RS-025, CF-RC-011
 
 ### EF-VI-003 — Créer un compte
 
@@ -172,6 +176,8 @@ Chaque scénario suit le même modèle : acteur, préconditions, scénario nomin
 2. Le système crée le compte avec le rôle Client.
 
 **Alternative :** **1a.** Adresse e-mail déjà utilisée : Auth0 refuse l’inscription.
+
+**Règles :** CF-AA-007
 
 ### EF-CL-001 — Réserver un vol
 
@@ -197,10 +203,13 @@ Chaque scénario suit le même modèle : acteur, préconditions, scénario nomin
 - **3a.** Plus de 5 passagers : refus.
 - **4a.** NIS invalide : le système indique lequel et revient à l’étape 3.
 - **4b.** Passager déjà sur un vol qui se chevauche : le système indique qui et sur quel vol, puis revient à l’étape 3.
+- **4c.** Même NIS saisi deux fois : refus.
 - **5a.** Pas assez de places : le système propose une autre classe ou un autre vol.
 - **8a.** Refus du prix ou échec du paiement : rien n’est enregistré.
 
 **Postconditions :** la réservation existe avec son GUID, les places sont occupées, le chiffre d’affaires du vol est à jour.
+
+**Règles :** CF-AA-004, CF-RS-018 à 022, CF-RV-009 à 013, CF-RV-023, CF-RC-001 à 003, CF-RC-010
 
 ### EF-CL-002 — Consulter sa réservation
 
@@ -212,6 +221,8 @@ Chaque scénario suit le même modèle : acteur, préconditions, scénario nomin
 2. Le système affiche le vol, les passagers, la classe, les valises, le montant payé, le statut du vol et, le cas échéant, les remboursements.
 
 **Alternative :** **1a.** GUID inconnu ou réservation d’un autre client : le système répond « réservation introuvable ».
+
+**Règles :** CF-AA-005, CF-AA-010
 
 ### EF-CL-003 — Modifier sa réservation
 
@@ -235,6 +246,8 @@ Chaque scénario suit le même modèle : acteur, préconditions, scénario nomin
 - **5a.** Refus ou échec du paiement : rien ne change.
 
 **Note :** si le nouveau tarif est moins cher, la différence n’est pas remboursée.
+
+**Règles :** CF-AA-005, CF-RS-021, CF-RV-009 à 011, CF-RV-013 à 015, CF-RV-023, CF-RC-001, CF-RC-005, CF-RC-010
 
 ### EF-CL-004 — Annuler sa réservation
 
@@ -265,6 +278,8 @@ Chaque scénario suit le même modèle : acteur, préconditions, scénario nomin
 | 28 à 34 jours | 20 % | 80 % |
 | 35 jours ou plus | 0 % | 100 % |
 
+**Règles :** CF-AA-005, CF-RV-016, CF-RV-017, CF-RC-006
+
 ### EF-CL-005 — Gérer ses valises
 
 **Acteur :** Client.
@@ -287,6 +302,9 @@ Chaque scénario suit le même modèle : acteur, préconditions, scénario nomin
 
 - **1a.** Vol déjà parti : ajout de valise refusé.
 - **P1a.** Vol pas encore arrivé : déclaration de perte refusée.
+- **3a.** Refus ou échec du paiement : rien n'est enregistré.
+
+**Règles :** CF-AA-005, CF-RS-023, CF-RV-013, CF-RV-018, CF-RV-019, CF-RC-002
 
 ## 7. Scénarios des use cases — Gestionnaire et Administrateur
 
@@ -307,6 +325,8 @@ Pour tous les use cases du gestionnaire, une précondition commune s’applique 
 - **2a.** Immatriculation déjà utilisée, ou nombre de places négatif : refus.
 - **1a.** Retrait d’un avion affecté à un vol futur : refus, il faut d’abord le remplacer sur ces vols (EF-GC-004).
 
+**Règles :** CF-AA-006, CF-RS-007 à 009, CF-RV-003, CF-RV-004
+
 ### EF-GC-002 — Gérer les lignes et leurs coûts
 
 **Acteur :** Gestionnaire.
@@ -320,7 +340,10 @@ Pour tous les use cases du gestionnaire, une précondition commune s’applique 
 **Alternatives :**
 
 - **1a.** Un aéroport de la ligne n’est pas rattaché à la compagnie : refus.
-- **1b.** Départ et arrivée identiques, ou même escale deux fois : refus.
+- **1b.** Un même aéroport apparaît deux fois dans la ligne (départ, escales ou arrivée) : refus.
+- **2a.** Coût ou supplément négatif : refus.
+
+**Règles :** CF-AA-006, CF-RS-010 à 013, CF-RV-005, CF-RV-006, CF-RV-020
 
 ### EF-GC-003 — Planifier les vols et leurs prix
 
@@ -336,6 +359,10 @@ Pour tous les use cases du gestionnaire, une précondition commune s’applique 
 **Alternatives :**
 
 - **3a.** L’avion est déjà affecté à un autre vol sur ce créneau (temps de rotation de 30 minutes compris) : refus pour ce vol.
+- **3b.** Prix négatif : refus.
+- **3c.** Escale prévue de moins de 30 minutes : refus.
+
+**Règles :** CF-AA-006, CF-RS-014 à 017, CF-RV-007, CF-RV-020, CF-RV-024
 
 ### EF-GC-004 — Remplacer un avion
 
@@ -361,6 +388,8 @@ Pour tous les use cases du gestionnaire, une précondition commune s’applique 
 | Y | 30 | 8 | 200 | Non : 8 places en première, il en faut 10 |
 | Z | 20 | 10 | 150 | Oui : identique |
 
+**Règles :** CF-AA-006, CF-RV-007, CF-RV-008, CF-RV-022, CF-RC-004
+
 ### EF-GC-005 — Déclarer un retard ou une avance
 
 **Acteur :** Gestionnaire.
@@ -380,7 +409,7 @@ Pour tous les use cases du gestionnaire, une précondition commune s’applique 
 - **3a.** Retard récupéré ou avance : le système recalcule la cascade. Les vols suivants reviennent à leur horaire prévu, jamais plus tôt.
 - **7a.** Aucun retard à l’arrivée finale : pas de remboursement.
 
-**Règle de propagation :** départ du vol suivant = le plus tard entre son heure prévue et l’arrivée réelle du vol précédent + 30 minutes de rotation.
+**Règle de propagation :** départ du tronçon ou du vol suivant = le plus tard entre son heure prévue et l’arrivée précédente + 30 minutes.
 
 | Vol | Départ prévu | Arrivée prévue | Arrivée réelle | Départ suivant recalculé |
 | --- | --- | --- | --- | --- |
@@ -389,6 +418,8 @@ Pour tous les use cases du gestionnaire, une précondition commune s’applique 
 | C | 13:00 | 15:00 | 16:00 (+1h) | — |
 
 Sans marge entre les vols, le retard d’1h se propage en entier. Si le vol B était prévu à 13:00, le battement absorberait le retard du vol A.
+
+**Règles :** CF-AA-006, CF-RS-025, CF-RC-007, CF-RC-008, CF-RC-011
 
 ### EF-GC-006 — Paramétrer la taxe de modification et le prix des valises
 
@@ -401,6 +432,8 @@ Sans marge entre les vols, le retard d’1h se propage en entier. Si le vol B é
 
 **Alternative :** **1a.** Valeur négative : refus.
 
+**Règles :** CF-AA-006, CF-RS-024, CF-RV-020
+
 ### EF-GC-007 — Consulter le chiffre d’affaires d’un vol
 
 **Acteur :** Gestionnaire.
@@ -409,6 +442,9 @@ Sans marge entre les vols, le retard d’1h se propage en entier. Si le vol B é
 
 1. Le gestionnaire choisit un vol.
 2. Le système affiche le chiffre d’affaires (réservations, taxes de modification et valises payées, moins les remboursements), le coût du vol (avec le supplément éventuel) et le nombre de places occupées par classe.
+3. Le système affiche aussi les valises déclarées perdues sur ce vol (passager et identifiant de la valise).
+
+**Règles :** CF-AA-006, CF-RC-004, CF-RC-009
 
 ### EF-AD-001 — Gérer les aéroports
 
@@ -424,6 +460,8 @@ Sans marge entre les vols, le retard d’1h se propage en entier. Si le vol B é
 - **1a.** Code d’aéroport déjà utilisé : refus.
 - **1b.** Suppression d’un aéroport utilisé par une ligne : refus.
 
+**Règles :** CF-AA-001, CF-RS-001, CF-RS-002, CF-RV-001
+
 ### EF-AD-002 — Gérer les compagnies
 
 **Acteur :** Administrateur.
@@ -437,16 +475,116 @@ Sans marge entre les vols, le retard d’1h se propage en entier. Si le vol B é
 
 **Alternatives :**
 
+- **1a.** Code de compagnie déjà utilisé : refus.
 - **2a.** Aucun aéroport sélectionné : refus, une compagnie est rattachée à au moins un aéroport.
 - **2b.** Retrait d’un aéroport utilisé par une ligne de la compagnie : refus.
 
+**Règles :** CF-AA-008, CF-AA-009, CF-RS-003 à 006, CF-RV-002
+
 ## 8. Diagrammes d’état et d’activité
 
-À compléter : diagrammes d’état du Vol (Planifié → Retardé / En avance → Parti → Arrivé) et de la Réservation (Payée → Modifiée → Annulée), diagramme d’activité de la déclaration de retard avec la cascade.
+À compléter : diagrammes d’état du Vol (À l’heure → Retardé / En avance → Parti → Arrivé) et de la Réservation (Payée → Modifiée → Annulée), diagramme d’activité de la déclaration de retard avec la cascade.
 
 ## 9. Contraintes fonctionnelles
 
-À compléter : règles d’accès (CF-AA), de structure (CF-RS), de validation (CF-RV) et de calcul (CF-RC), chacune avec son emplacement dans le code et dans la base de données.
+### 9.1 Règles d’accès et d’autorisation (CF-AA)
+
+Ces règles disent qui a le droit de faire ou de voir quoi. Les emplacements sont prévus et seront confirmés pendant les sprints.
+
+| Code | Règle | EF | Emplacement prévu |
+| --- | --- | --- | --- |
+| CF-AA-001 | Seul un administrateur peut ajouter, modifier ou supprimer un aéroport. | EF-AD-001 | API : rôle Admin |
+| CF-AA-002 | Un visiteur peut rechercher des vols sans être connecté. | EF-VI-001 | API : accès public |
+| CF-AA-003 | Un visiteur peut consulter le tableau des arrivées et départs sans être connecté. | EF-VI-002 | API : accès public |
+| CF-AA-004 | Seul un utilisateur connecté avec le rôle Client peut réserver un vol. | EF-CL-001 | API : rôle Client |
+| CF-AA-005 | Un client peut consulter, modifier et annuler uniquement ses propres réservations, et gérer uniquement leurs valises. | EF-CL-002 à 005 | Application : use cases |
+| CF-AA-006 | Un gestionnaire peut gérer uniquement les avions, les lignes et les vols de sa propre compagnie. | EF-GC-001 à 007 | Application : use cases |
+| CF-AA-007 | Toute personne qui crée un compte reçoit automatiquement le rôle Client. | EF-VI-003 | Auth0 |
+| CF-AA-008 | Seul un administrateur peut désigner le gestionnaire d’une compagnie. | EF-AD-002 | API : rôle Admin |
+| CF-AA-009 | Seul un administrateur peut créer ou modifier une compagnie et la rattacher à un ou plusieurs aéroports. | EF-AD-002 | API : rôle Admin |
+| CF-AA-010 | Le système répond « réservation introuvable » si le GUID n’existe pas ou si la réservation appartient à un autre client. | EF-CL-002 | Application : erreur 404 |
+| CF-AA-011 | L’API accède à la base de données uniquement via l’utilisateur SQL `UserApiVols`, qui n’a que les droits nécessaires. | Toutes | Script SQL et configuration de l’API |
+
+### 9.2 Règles de structure (CF-RS)
+
+Ces règles disent comment les données sont faites et reliées entre elles.
+
+| Code | Règle | EF | Emplacement prévu |
+| --- | --- | --- | --- |
+| CF-RS-001 | Le code d’un aéroport est unique. | EF-AD-001 | DB : `UNIQUE` |
+| CF-RS-002 | Un aéroport a obligatoirement un code, un nom, une ville et un pays. | EF-AD-001 | Domain · DB : `NOT NULL` |
+| CF-RS-003 | Une compagnie est rattachée à au moins un aéroport. | EF-AD-002 | Domain |
+| CF-RS-004 | Un gestionnaire s’occupe d’une seule compagnie. | EF-AD-002 | DB : `UNIQUE` |
+| CF-RS-005 | Le code d’une compagnie est unique. | EF-AD-002 | DB : `UNIQUE` |
+| CF-RS-006 | Une compagnie a obligatoirement un code et un nom. | EF-AD-002 | Domain · DB : `NOT NULL` |
+| CF-RS-007 | L’immatriculation d’un avion est unique. | EF-GC-001 | DB : `UNIQUE` |
+| CF-RS-008 | Un avion a obligatoirement une immatriculation, un modèle et un nombre de places en affaires, en première et en économie. | EF-GC-001 | Domain · DB : `NOT NULL` |
+| CF-RS-009 | Un avion appartient à une seule compagnie. | EF-GC-001 | DB : clé étrangère obligatoire |
+| CF-RS-010 | Une ligne a obligatoirement un aéroport de départ, un aéroport d’arrivée, un coût et un pourcentage de supplément en cas de remplacement d’avion. | EF-GC-002 | Domain · DB : `NOT NULL` |
+| CF-RS-011 | Une ligne a zéro, une ou plusieurs escales, enregistrées dans l’ordre de passage. | EF-GC-002 | Domain · DB : numéro d’ordre |
+| CF-RS-012 | Une ligne est composée d’au moins un tronçon. | EF-GC-002 | Domain |
+| CF-RS-013 | Une ligne appartient à une seule compagnie. | EF-GC-002 | DB : clé étrangère obligatoire |
+| CF-RS-014 | Un vol concerne une seule ligne, et une ligne peut avoir zéro ou plusieurs vols. | EF-GC-003 | DB : clé étrangère obligatoire |
+| CF-RS-015 | Un vol est assuré par un seul avion, le même pour tous ses tronçons. | EF-GC-003 | DB : clé étrangère obligatoire |
+| CF-RS-016 | Un vol possède un prix pour chaque classe (économie, affaires, première). | EF-GC-003 | Domain · DB : `NOT NULL` |
+| CF-RS-017 | Chaque tronçon d’un vol a une heure prévue de départ et une heure prévue d’arrivée. | EF-GC-003 | Domain · DB : `NOT NULL` |
+| CF-RS-018 | Une réservation est identifiée par un GUID unique. | EF-CL-001 | DB : clé primaire ou `UNIQUE` |
+| CF-RS-019 | Une réservation concerne un seul vol et une seule classe. | EF-CL-001 | DB : clé étrangère obligatoire |
+| CF-RS-020 | Une réservation appartient à un seul client. | EF-CL-001 | DB : clé étrangère obligatoire |
+| CF-RS-021 | Une réservation contient de 1 à 5 passagers. | EF-CL-001, EF-CL-003 | Domain |
+| CF-RS-022 | Un passager a obligatoirement un nom et un NIS. | EF-CL-001 | Domain · DB : `NOT NULL` |
+| CF-RS-023 | Une valise a un identifiant unique et appartient à un seul passager. | EF-CL-005 | DB : clé primaire et clé étrangère |
+| CF-RS-024 | Une compagnie possède un pourcentage de taxe de modification et un prix par valise. | EF-GC-006 | Domain · DB : `NOT NULL` |
+| CF-RS-025 | Un vol a un seul statut à la fois : À l’heure, Retardé, En avance, Parti ou Arrivé. | EF-VI-002, EF-GC-005 | Domain : énumération · DB : `CHECK` |
+
+### 9.3 Règles de validation (CF-RV)
+
+Ces règles disent si une action est permise au moment où on la demande.
+
+| Code | Règle | EF | Emplacement prévu |
+| --- | --- | --- | --- |
+| CF-RV-001 | Un aéroport utilisé par une ligne ne peut pas être supprimé. | EF-AD-001 | Application · DB : clé étrangère |
+| CF-RV-002 | Un aéroport ne peut pas être retiré d’une compagnie s’il est utilisé par une de ses lignes. | EF-AD-002 | Application |
+| CF-RV-003 | Un avion affecté à un vol futur ne peut pas être retiré de la flotte. | EF-GC-001 | Application |
+| CF-RV-004 | Le nombre de places d’un avion ne peut être négatif dans aucune classe. | EF-GC-001 | Domain · DB : `CHECK` |
+| CF-RV-005 | Une ligne utilise uniquement des aéroports rattachés à sa compagnie. | EF-GC-002 | Application |
+| CF-RV-006 | Un même aéroport ne peut apparaître qu’une seule fois dans une ligne (départ, escales et arrivée). | EF-GC-002 | Domain |
+| CF-RV-007 | Un avion ne peut pas être affecté à deux vols qui se chevauchent, 30 minutes de rotation comprises. | EF-GC-003, EF-GC-004 | Application |
+| CF-RV-008 | Un avion de remplacement doit être de la même compagnie, avoir au moins autant de places dans chaque classe que l’avion prévu et être libre sur le créneau, 30 minutes de rotation comprises. | EF-GC-004 | Domain · Application |
+| CF-RV-009 | Le NIS de chaque passager doit être un numéro de registre national belge valide : 11 chiffres, dont les 2 derniers sont le numéro de contrôle correct. | EF-CL-001, EF-CL-003 | Domain |
+| CF-RV-010 | Un passager, titulaire ou accompagnant, ne peut pas être sur deux vols qui se chevauchent dans le temps. La vérification se fait par son NIS. | EF-CL-001, EF-CL-003 | Application |
+| CF-RV-011 | Une réservation est acceptée uniquement s’il reste au moins autant de places que de passagers dans la classe choisie. | EF-CL-001, EF-CL-003 | Domain |
+| CF-RV-012 | On peut réserver un vol uniquement s’il n’est pas encore parti. | EF-CL-001 | Domain |
+| CF-RV-013 | Une réservation, une modification ou un ajout de valise est enregistré uniquement si le client accepte le prix et si le paiement simulé réussit. Sinon, rien ne change. | EF-CL-001, EF-CL-003, EF-CL-005 | Application |
+| CF-RV-014 | Une réservation peut être modifiée uniquement si le départ est dans plus de 5 jours. | EF-CL-003 | Domain |
+| CF-RV-015 | En cas de changement de vol, le nouveau vol doit être de la même compagnie et avoir le même aéroport de départ et d’arrivée. | EF-CL-003 | Domain |
+| CF-RV-016 | Une réservation peut être annulée uniquement si le départ est dans plus d’1 jour. | EF-CL-004 | Domain |
+| CF-RV-017 | Une annulation porte toujours sur la réservation entière. | EF-CL-004 | Domain |
+| CF-RV-018 | Une valise peut être ajoutée uniquement si le vol n’est pas encore parti. | EF-CL-005 | Domain |
+| CF-RV-019 | Une valise peut être déclarée perdue uniquement après l’arrivée du vol. | EF-CL-005 | Domain |
+| CF-RV-020 | Un prix, un coût ou un pourcentage (supplément, taxe) ne peut pas être négatif. | EF-GC-002, EF-GC-003, EF-GC-006 | Domain · DB : `CHECK` |
+| CF-RV-021 | La date aller d’une recherche ne peut pas être passée, et la date retour ne peut pas être avant la date aller. | EF-VI-001 | Application |
+| CF-RV-022 | L’avion d’un vol peut être remplacé uniquement si le vol n’est pas encore parti. | EF-GC-004 | Domain |
+| CF-RV-023 | Un même NIS ne peut apparaître qu’une seule fois dans une réservation. | EF-CL-001, EF-CL-003 | Domain · DB : `UNIQUE` |
+| CF-RV-024 | Une escale est prévue pour durer au moins 30 minutes. | EF-GC-003 | Domain |
+
+### 9.4 Règles de calcul (CF-RC)
+
+Ces règles donnent les formules utilisées par l’application.
+
+| Code | Règle | EF | Emplacement prévu |
+| --- | --- | --- | --- |
+| CF-RC-001 | Numéro de contrôle du NIS = 97 − (9 premiers chiffres mod 97). Pour une personne née à partir de 2000, on ajoute un 2 devant les 9 chiffres avant le calcul. | EF-CL-001, EF-CL-003 | Domain |
+| CF-RC-002 | Prix des valises = nombre de valises × prix par valise fixé par la compagnie. | EF-CL-001, EF-CL-005 | Domain |
+| CF-RC-003 | Total d’une réservation = (nombre de passagers × prix de la classe choisie) + prix des valises. | EF-CL-001 | Domain |
+| CF-RC-004 | Coût d’un vol = coût de la ligne. Si l’avion a été remplacé, coût du vol = coût de la ligne × (1 + supplément %). | EF-GC-004, EF-GC-007 | Domain |
+| CF-RC-005 | Montant à payer pour une modification = (taxe % × montant déjà payé) + différence de prix si le nouveau tarif est plus cher. S’il est moins cher, la différence n’est pas remboursée. | EF-CL-003 | Domain |
+| CF-RC-006 | Remboursement d’une annulation = montant déjà payé × 20 % × nombre de semaines complètes avant le départ, avec un maximum de 100 %. | EF-CL-004 | Domain |
+| CF-RC-007 | Remboursement d’un retard = montant déjà payé × 2 % × nombre d’heures complètes de retard à l’arrivée finale. | EF-GC-005 | Domain |
+| CF-RC-008 | Départ du tronçon ou du vol suivant = le plus tard entre son heure prévue et l’arrivée précédente + 30 minutes. | EF-GC-005 | Domain |
+| CF-RC-009 | Chiffre d’affaires d’un vol = montants payés (réservations, modifications et valises) − remboursements. | EF-GC-007 | Domain |
+| CF-RC-010 | Places restantes dans une classe = places de l’avion dans cette classe − places occupées par les réservations non annulées. | EF-VI-001, EF-CL-001, EF-CL-003 | Domain |
+| CF-RC-011 | Écart = heure estimée ou réelle − heure prévue. Positif : retard. Négatif : avance. | EF-GC-005, EF-VI-002 | Domain |
 
 ## 10. Description des entités
 
@@ -478,9 +616,10 @@ L’énoncé laisse plusieurs points ouverts. Voici les choix retenus et leur ju
 | Annulation | Interdite 1 jour avant ; « perd 100 % et 20 % chaque semaine avant » | Moins de 7 jours : perte de 100 %, puis 20 % de moins par semaine supplémentaire (0 % à partir de 35 jours). Toujours la réservation entière. |
 | Chiffre d’affaires | Somme des réservations | Une réservation annulée ne laisse dans le CA que la pénalité retenue. |
 | Escales | « Attention aux escales » | Un vol est composé de tronçons ; un retard se déclare sur un tronçon. |
-| Cascade | Rotations à 30 minutes, retards en cascade | Départ suivant = le plus tard entre l’heure prévue et l’arrivée réelle + 30 minutes. Jamais plus tôt que l’heure prévue. |
+| Cascade | Rotations à 30 minutes, retards en cascade | Départ suivant (tronçon ou vol) = le plus tard entre l’heure prévue et l’arrivée précédente + 30 minutes. Jamais plus tôt que l’heure prévue. Les 30 minutes valent aussi pour les escales. |
 | Remboursement retard | 2 % par heure de retard | Calculé à l’arrivée réelle, sur le retard à la destination finale, en heures complètes (2h45 = 2h = 4 %). |
 | « Prévenir » | Prévenir des retards et avances | Statut affiché sur les tableaux et dans les réservations ; pas d’envoi d’e-mails. |
 | Remplacement d’avion | Mêmes caractéristiques ou plus ; supplément en % | Comparaison classe par classe. Pourcentage défini sur la ligne, payé par la compagnie (coût, pas prix). La position physique de l’avion n’est pas vérifiée (simplification volontaire). |
+| Avion et escales | « Un avion pourra être mis à un vol » | Un seul avion assure tout le vol, escales comprises. Pas de changement d’avion entre deux tronçons. |
 
 Points à confirmer avec le professeur : le calcul des pénalités d’annulation et l’arrondi des heures de retard.
